@@ -11,9 +11,14 @@ export function SiteHeader({ admin, onNavigate, currentPath = '/' }: SiteHeaderP
   const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? 'hidden' : ''
+    if (!mobileOpen) return
+    // Lock <html>, not <body>: it is what actually scrolls, and the sticky header stays put.
+    document.documentElement.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileOpen(false)
+    addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = ''
+      document.documentElement.style.overflow = ''
+      removeEventListener('keydown', onKey)
     }
   }, [mobileOpen])
 

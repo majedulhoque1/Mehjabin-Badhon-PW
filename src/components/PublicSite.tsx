@@ -392,6 +392,15 @@ function WorkWithMePage({ go, hash, onStartTour }: Readonly<{ go: Go; hash: stri
     if (hash) setActiveService(hash)
   }, [hash])
 
+  const toggleService = (id: string) => {
+    setActiveService(activeService === id ? null : id)
+    // Closing a panel above this one pulls the clicked row up under the header.
+    requestAnimationFrame(() => {
+      const row = document.getElementById(id)
+      if (row && row.getBoundingClientRect().top < 80) row.scrollIntoView({ block: 'start' })
+    })
+  }
+
   return (
     <>
       <SiteHeader onNavigate={go} currentPath="/work-with-me" />
@@ -421,7 +430,7 @@ function WorkWithMePage({ go, hash, onStartTour }: Readonly<{ go: Go; hash: stri
               <button
                 className="service-header"
                 aria-expanded={activeService === s.id}
-                onClick={() => setActiveService(activeService === s.id ? null : s.id)}
+                onClick={() => toggleService(s.id)}
               >
                 <span className="service-num">0{i + 1}</span>
                 <div className="service-title-group">
@@ -666,7 +675,7 @@ function StartHerePage({ go, onStartTour }: Readonly<{ go: Go; onStartTour: () =
 
   return (
     <>
-      <SiteHeader onNavigate={go} currentPath="/" />
+      <SiteHeader onNavigate={go} currentPath="/start" />
       <main className="start-here-page">
         <div className="start-header" data-reveal>
           <p className="eyebrow">START HERE</p>

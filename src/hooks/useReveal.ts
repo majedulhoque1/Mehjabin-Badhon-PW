@@ -1,5 +1,9 @@
 import { useEffect } from 'react'
 
+// The revealed state is a data attribute, not a class: React rewrites `class` on
+// re-render, which used to hide an element again the moment it was clicked.
+const reveal = (el: Element) => el.setAttribute('data-revealed', '')
+
 /**
  * Fades and lifts any [data-reveal] element into place as it enters the viewport.
  * Runs once per mount (re-run happens because each page is a fresh component tree
@@ -11,7 +15,7 @@ export function useReveal(deps: readonly unknown[] = []) {
     const els = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
 
     if (reduceMotion || !('IntersectionObserver' in window)) {
-      els.forEach(el => el.classList.add('is-revealed'))
+      els.forEach(reveal)
       return
     }
 
@@ -19,7 +23,7 @@ export function useReveal(deps: readonly unknown[] = []) {
       entries => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            entry.target.classList.add('is-revealed')
+            reveal(entry.target)
             io.unobserve(entry.target)
           }
         }
@@ -34,7 +38,7 @@ export function useReveal(deps: readonly unknown[] = []) {
     // odd viewport-resize timing). Far-below-the-fold sections just lose
     // their entrance animation in that case, which nobody notices.
     const fallback = setTimeout(() => {
-      els.forEach(el => el.classList.add('is-revealed'))
+      els.forEach(reveal)
       io.disconnect()
     }, 900)
 
