@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AlertCircle, ArrowRight, Check } from 'lucide-react'
 import { services } from '../data/mockData'
 import { nextWorkdaySlots } from '../lib/dates'
@@ -8,27 +8,42 @@ import type { Go } from '../router'
 interface BookingProps {
   readonly onComplete: (info: { name: string; company: string; service: string; email: string; phone: string; requirement: string }) => string
   readonly initialServiceId?: string | null
+  /** A new object on every navigation, so a repeat visit to /book can be noticed. */
+  readonly visit: URLSearchParams
   readonly go: Go
 }
 
 const SLOT_TIMES = ['10:30 AM', '2:00 PM', '11:00 AM', '4:00 PM']
+const EMPTY_FORM = { name: '', email: '', phone: '', company: '', requirement: '' }
 
 function isValidEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 }
 
-export function Booking({ onComplete, initialServiceId, go }: BookingProps) {
+export function Booking({ onComplete, initialServiceId, visit, go }: BookingProps) {
   const slots = useMemo(() => nextWorkdaySlots(6, SLOT_TIMES), [])
   const initialService = services.find(s => s.id === initialServiceId) ?? services[0]
 
   const [step, setStep] = useState(1)
   const [service, setService] = useState(initialService.title)
   const [slotIndex, setSlotIndex] = useState(0)
-  const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', requirement: '' })
+  const [form, setForm] = useState(EMPTY_FORM)
   const [touched, setTouched] = useState(false)
   const [leadId, setLeadId] = useState<string | null>(null)
 
   useReveal([step])
+
+  // "Let's Talk" on the confirmation screen starts a new request. A half-filled form is left alone.
+  useEffect(() => {
+    if (step !== 4) return
+    setStep(1)
+    setService(initialService.title)
+    setSlotIndex(0)
+    setForm(EMPTY_FORM)
+    setTouched(false)
+    setLeadId(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visit])
 
   const update = (key: keyof typeof form, value: string) => setForm({ ...form, [key]: value })
 

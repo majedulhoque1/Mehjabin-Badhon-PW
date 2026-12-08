@@ -270,7 +270,8 @@ export function contentToArticle(item: ContentItem): Article {
     date: item.publishDate || 'Recently published',
     slug: `demo-${item.id}`,
     readTime: `${Math.max(1, Math.round(wordCount / 200))} min read`,
-    pullQuote: paragraphs[1] ?? firstLine,
+    // Studio drafts have no separate quote; borrowing a paragraph printed it twice.
+    pullQuote: '',
     note: 'Published from the Content Studio demo — not one of Mehjabin’s verified public essays.',
     body: paragraphs.length > 0 ? paragraphs : [item.topic],
     isDemo: true,

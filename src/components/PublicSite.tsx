@@ -27,7 +27,7 @@ export function PublicSite({ path, query, hash, go, onBooking, extraArticles, on
     return (
       <>
         <SiteHeader onNavigate={go} currentPath={path} />
-        <Booking onComplete={onBooking} initialServiceId={query.get('service')} go={go} />
+        <Booking onComplete={onBooking} initialServiceId={query.get('service')} visit={query} go={go} />
         <PublicFooter go={go} onStartTour={onStartTour} />
       </>
     )
@@ -386,20 +386,15 @@ function AboutPage({ go, onStartTour }: Readonly<{ go: Go; onStartTour: () => vo
 
 function WorkWithMePage({ go, hash, onStartTour }: Readonly<{ go: Go; hash: string; onStartTour: () => void }>) {
   useReveal()
-  const [activeService, setActiveService] = useState<string | null>(hash || null)
+  // Each box opens on its own: closing one above would pull the clicked box upward.
+  const [openServices, setOpenServices] = useState<string[]>(hash ? [hash] : [])
 
   useEffect(() => {
-    if (hash) setActiveService(hash)
+    if (hash) setOpenServices(open => (open.includes(hash) ? open : [...open, hash]))
   }, [hash])
 
-  const toggleService = (id: string) => {
-    setActiveService(activeService === id ? null : id)
-    // Closing a panel above this one pulls the clicked row up under the header.
-    requestAnimationFrame(() => {
-      const row = document.getElementById(id)
-      if (row && row.getBoundingClientRect().top < 80) row.scrollIntoView({ block: 'start' })
-    })
-  }
+  const toggleService = (id: string) =>
+    setOpenServices(open => (open.includes(id) ? open.filter(x => x !== id) : [...open, id]))
 
   return (
     <>
@@ -425,11 +420,11 @@ function WorkWithMePage({ go, hash, onStartTour }: Readonly<{ go: Go; hash: stri
               key={s.id}
               id={s.id}
               data-reveal
-              className={`service-item${activeService === s.id ? ' open' : ''}`}
+              className={`service-item${openServices.includes(s.id) ? ' open' : ''}`}
             >
               <button
                 className="service-header"
-                aria-expanded={activeService === s.id}
+                aria-expanded={openServices.includes(s.id)}
                 onClick={() => toggleService(s.id)}
               >
                 <span className="service-num">0{i + 1}</span>
@@ -437,10 +432,10 @@ function WorkWithMePage({ go, hash, onStartTour }: Readonly<{ go: Go; hash: stri
                   <h2>{s.title}</h2>
                   <p className="service-tagline">{s.tagline}</p>
                 </div>
-                <span className="service-toggle">{activeService === s.id ? '−' : '+'}</span>
+                <span className="service-toggle">{openServices.includes(s.id) ? '−' : '+'}</span>
               </button>
 
-              {activeService === s.id && (
+              {openServices.includes(s.id) && (
                 <div className="service-body">
                   <p className="service-desc">{s.description}</p>
                   <div className="service-meta">
@@ -630,7 +625,7 @@ function ArticlePage({ go, slug, articles, onStartTour }: Readonly<{ go: Go; slu
 
         <div className="article-body">
           {article.body.map((text, i) => (
-            i === Math.min(2, article.body.length - 1)
+            article.pullQuote && i === Math.min(2, article.body.length - 1)
               ? <div key={i}><blockquote>{article.pullQuote}</blockquote><p>{text}</p></div>
               : <p key={i}>{text}</p>
           ))}

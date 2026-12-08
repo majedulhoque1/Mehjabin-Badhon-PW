@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight, CalendarDays, Check, ChevronRight, CircleCheck, Circle,
   Plus, RotateCcw, Search, Sparkles, TrendingUp, Users, X,
@@ -49,6 +49,15 @@ export function Admin({ path, go, os }: Readonly<{ path: string; go: Go; os: OS 
       </main>
     </div>
   )
+}
+
+/** On one-column screens a detail panel renders below its list, so bring it into view. */
+function useShowDetail<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  useEffect(() => {
+    if (matchMedia('(max-width: 960px)').matches) ref.current?.scrollIntoView({ block: 'start' })
+  }, [])
+  return ref
 }
 
 // ─── DASHBOARD ────────────────────────────────────────────────────────────────
@@ -349,6 +358,7 @@ function LeadDetail({ lead, tasks, onClose, onUpdateStatus, onConvert, onToggleT
   go: Go
 }>) {
   const [justConverted, setJustConverted] = useState(false)
+  const ref = useShowDetail<HTMLElement>()
   const currentIdx = LEAD_STAGES.indexOf(lead.status)
   const canConvert = !['ACTIVE CLIENT', 'COMPLETED'].includes(lead.status)
 
@@ -362,7 +372,7 @@ function LeadDetail({ lead, tasks, onClose, onUpdateStatus, onConvert, onToggleT
   }
 
   return (
-    <aside className="lead-detail">
+    <aside className="lead-detail" ref={ref}>
       <div className="detail-head">
         <div>
           <h2>{lead.name}</h2>
@@ -479,7 +489,7 @@ function ClientsPage({ clients, tasks, autoSelectId }: Readonly<{ clients: Clien
         </div>
 
         {selected ? (
-          <ClientDetail client={selected} tasks={tasks.filter(t => t.relatedType === 'client' && t.relatedId === selected.id)} onClose={() => setSelectedId(null)} />
+          <ClientDetail key={selected.id} client={selected} tasks={tasks.filter(t => t.relatedType === 'client' && t.relatedId === selected.id)} onClose={() => setSelectedId(null)} />
         ) : (
           <div className="detail-placeholder">
             <Users size={32} />
@@ -492,8 +502,9 @@ function ClientsPage({ clients, tasks, autoSelectId }: Readonly<{ clients: Clien
 }
 
 function ClientDetail({ client, tasks, onClose }: Readonly<{ client: Client; tasks: Task[]; onClose: () => void }>) {
+  const ref = useShowDetail<HTMLDivElement>()
   return (
-    <div className="client-detail">
+    <div className="client-detail" ref={ref}>
       <div className="detail-head">
         <div>
           <p className="eyebrow">CLIENT PROFILE</p>

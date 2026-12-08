@@ -166,6 +166,10 @@ function reducer(state: State, action: Action): State {
     case 'CONVERT_TO_CLIENT': {
       const lead = state.leads.find(l => l.id === action.leadId)
       if (!lead) return state
+      // Already a client: restore the stage only, never create a second record.
+      if (state.clients.some(c => c.leadId === lead.id)) {
+        return { ...state, leads: state.leads.map(l => (l.id === lead.id ? { ...l, status: 'ACTIVE CLIENT' } : l)) }
+      }
       const createdLabel = dateOnlyLabel(new Date())
       const sessionDate = addDays(new Date(), 5)
       const taskDueDate = addDays(new Date(), 2)
@@ -290,10 +294,10 @@ export function useBusinessOS() {
   const setLeadStatus = useCallback((id: string, status: LeadStatus) => dispatch({ type: 'SET_LEAD_STATUS', id, status }), [])
 
   const convertToClient = useCallback((leadId: string) => {
-    const clientId = `client-${Date.now()}`
+    const clientId = state.clients.find(c => c.leadId === leadId)?.id ?? `client-${Date.now()}`
     dispatch({ type: 'CONVERT_TO_CLIENT', leadId, clientId })
     return clientId
-  }, [])
+  }, [state.clients])
 
   const toggleTask = useCallback((id: string) => dispatch({ type: 'TOGGLE_TASK', id }), [])
 

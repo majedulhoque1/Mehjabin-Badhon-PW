@@ -637,7 +637,7 @@ a { color: inherit; }
 /* ─── RESPONSIVE ──────────────────────────────────────────────────────────── */
 @media (max-width: 960px) {
   .crm-body { grid-template-columns: 1fr; }
-  .lead-detail, .client-detail { position: relative; top: 0; max-height: none; overflow: visible; }
+  .lead-detail, .client-detail { position: relative; top: 0; max-height: none; overflow: visible; scroll-margin-top: 84px; }
   .clients-body { grid-template-columns: 1fr; }
   .content-table-head, .content-row { grid-template-columns: 100px 1fr 130px; }
   .content-table-head span:nth-child(4), .content-row > small:nth-child(4) { display: none; }
